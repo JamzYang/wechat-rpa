@@ -111,9 +111,34 @@ export class Sampler implements ISampler {
     const angle = this.rng() * 2 * Math.PI;
     const radius = Math.sqrt(this.rng()) * maxOffset;
     
+    // 先计算浮点坐标
+    const floatX = radius * Math.cos(angle);
+    const floatY = radius * Math.sin(angle);
+    
+    // 四舍五入到整数
+    const x = Math.round(floatX);
+    const y = Math.round(floatY);
+    
+    // 检查四舍五入后的距离是否超过最大偏移
+    const distance = Math.sqrt(x * x + y * y);
+    if (distance <= maxOffset) {
+      return { x, y };
+    }
+    
+    // 如果超过了，使用截断而不是四舍五入
+    const truncX = Math.trunc(floatX);
+    const truncY = Math.trunc(floatY);
+    const truncDistance = Math.sqrt(truncX * truncX + truncY * truncY);
+    
+    if (truncDistance <= maxOffset) {
+      return { x: truncX, y: truncY };
+    }
+    
+    // 最后的保险：按比例缩放
+    const scale = maxOffset / distance;
     return {
-      x: Math.round(radius * Math.cos(angle)),
-      y: Math.round(radius * Math.sin(angle))
+      x: Math.round(x * scale),
+      y: Math.round(y * scale)
     };
   }
 
@@ -205,13 +230,27 @@ export class Sampler implements ISampler {
       const baseX = startX + (endX - startX) * progress;
       const baseY = startY + (endY - startY) * progress;
       
-      // 添加抖动
-      const jitterX = (this.rng() - 0.5) * jitterLevel * distance * 0.1;
-      const jitterY = (this.rng() - 0.5) * jitterLevel * distance * 0.1;
+      let finalX: number, finalY: number;
+      
+      if (i === 0) {
+        // 起点不添加抖动
+        finalX = startX;
+        finalY = startY;
+      } else if (i === steps) {
+        // 终点不添加抖动
+        finalX = endX;
+        finalY = endY;
+      } else {
+        // 中间点添加抖动
+        const jitterX = (this.rng() - 0.5) * jitterLevel * distance * 0.1;
+        const jitterY = (this.rng() - 0.5) * jitterLevel * distance * 0.1;
+        finalX = Math.round(baseX + jitterX);
+        finalY = Math.round(baseY + jitterY);
+      }
       
       points.push({
-        x: Math.round(baseX + jitterX),
-        y: Math.round(baseY + jitterY),
+        x: Math.round(finalX),
+        y: Math.round(finalY),
         timestamp: baseTimestamp + i * 16 // 约60fps
       });
     }

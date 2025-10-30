@@ -274,7 +274,7 @@ export class RhythmController implements IRhythmController {
       isWorkingHours: this.isWorkingHours(),
       isOnBreak: this.isOnBreak,
       breakEndTime: this.isOnBreak ? this.breakEndTime : null,
-      timeSinceLastBreak: now - this.lastBreakTime,
+      timeSinceLastBreak: this.lastBreakTime === 0 ? 0 : now - this.lastBreakTime,
       taskExecutionCounts,
       currentResponseDelay: this.getCurrentResponseDelay()
     };

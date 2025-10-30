@@ -115,9 +115,17 @@ describe('FSM', () => {
     });
 
     test('should recognize WECHAT_MAIN state when features match', async () => {
-      // 设置匹配的特征
-      mockRuntime.findText.mockResolvedValue('found-element');
-      mockRuntime.findByDesc.mockResolvedValue('found-element');
+      // 设置WECHAT_MAIN特征匹配，但CONVERSATION特征不匹配
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found-element');
+        if (text === '发送') return Promise.resolve(null); // CONVERSATION特征不匹配
+        return Promise.resolve(null);
+      });
+      mockRuntime.findByDesc.mockImplementation((desc: string) => {
+        if (desc === '搜索') return Promise.resolve('found-element');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findById.mockResolvedValue(null); // CONVERSATION的ID特征不匹配
 
       const state = await fsm.recognizeState();
       
@@ -174,8 +182,17 @@ describe('FSM', () => {
       const stateChangedHandler = jest.fn();
       fsm.on('state-changed', stateChangedHandler);
 
-      mockRuntime.findText.mockResolvedValue('found-element');
-      mockRuntime.findByDesc.mockResolvedValue('found-element');
+      // 设置WECHAT_MAIN特征匹配，但CONVERSATION特征不匹配
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found-element');
+        if (text === '发送') return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      mockRuntime.findByDesc.mockImplementation((desc: string) => {
+        if (desc === '搜索') return Promise.resolve('found-element');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findById.mockResolvedValue(null);
 
       await fsm.recognizeState();
 
@@ -193,8 +210,17 @@ describe('FSM', () => {
       const stateChangedHandler = jest.fn();
       fsm.on('state-changed', stateChangedHandler);
 
-      mockRuntime.findText.mockResolvedValue('found-element');
-      mockRuntime.findByDesc.mockResolvedValue('found-element');
+      // 设置WECHAT_MAIN特征匹配，但CONVERSATION特征不匹配
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found-element');
+        if (text === '发送') return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      mockRuntime.findByDesc.mockImplementation((desc: string) => {
+        if (desc === '搜索') return Promise.resolve('found-element');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findById.mockResolvedValue(null);
 
       await fsm.recognizeState();
 
@@ -234,10 +260,16 @@ describe('FSM', () => {
     });
 
     test('should match DESC features', async () => {
+      // 设置WECHAT_MAIN特征匹配，确保会调用findByDesc
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found');
+        if (text === '发送') return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
       mockRuntime.findByDesc.mockImplementation((desc: string) => {
         return desc === '搜索' ? Promise.resolve('found') : Promise.resolve(null);
       });
-      mockRuntime.findText.mockResolvedValue('found'); // 微信标题
+      mockRuntime.findById.mockResolvedValue(null);
 
       const state = await fsm.recognizeState();
       
@@ -340,16 +372,52 @@ describe('FSM', () => {
     });
 
     test('should update stats after recognition', async () => {
+      // 创建新的FSM实例，确保没有缓存干扰
+      const newFeatureManager = new FeatureCodeManager();
+      const testConfig = {
+        version: 'test-1.0',
+        states: {
+          [FSMState.WECHAT_MAIN]: [
+            {
+              id: 'main_title',
+              name: '微信标题',
+              type: FeatureType.TEXT,
+              value: '微信',
+              confidence: 0.9,
+              priority: 1
+            },
+            {
+              id: 'main_search',
+              name: '搜索按钮',
+              type: FeatureType.DESC,
+              value: '搜索',
+              confidence: 0.8,
+              priority: 2
+            }
+          ]
+        }
+      };
+      newFeatureManager.loadFromMemory(testConfig);
+      const newFsm = new FSM(newFeatureManager, mockRuntime);
+      
       mockRuntime.captureScreen.mockResolvedValue({
         image: 'mock-image-data',
         timestamp: Date.now()
       });
-      mockRuntime.findText.mockResolvedValue('found');
-      mockRuntime.findByDesc.mockResolvedValue('found');
+      // 设置WECHAT_MAIN特征匹配，确保成功识别
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findByDesc.mockImplementation((desc: string) => {
+        if (desc === '搜索') return Promise.resolve('found');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findById.mockResolvedValue(null);
 
-      await fsm.recognizeState();
+      await newFsm.recognizeState();
 
-      const stats = fsm.getStats();
+      const stats = newFsm.getStats();
       expect(stats.totalRecognitions).toBe(1);
       expect(stats.successRate).toBe(1);
       expect(stats.averageTime).toBeGreaterThan(0);
@@ -382,8 +450,17 @@ describe('FSM', () => {
         image: 'mock-image-data',
         timestamp: Date.now()
       });
-      mockRuntime.findText.mockResolvedValue('found');
-      mockRuntime.findByDesc.mockResolvedValue('found');
+      // 设置WECHAT_MAIN特征匹配
+      mockRuntime.findText.mockImplementation((text: string) => {
+        if (text === '微信') return Promise.resolve('found');
+        if (text === '发送') return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      mockRuntime.findByDesc.mockImplementation((desc: string) => {
+        if (desc === '搜索') return Promise.resolve('found');
+        return Promise.resolve(null);
+      });
+      mockRuntime.findById.mockResolvedValue(null);
 
       // 第一次识别
       await fsm.recognizeState();
@@ -393,11 +470,11 @@ describe('FSM', () => {
       mockRuntime.findText.mockClear();
       mockRuntime.findByDesc.mockClear();
 
-      // 第二次识别（应该使用缓存，但由于缓存键生成方式，这里可能不会命中）
+      // 第二次识别（应该使用缓存）
       await fsm.recognizeState();
 
-      // 验证是否调用了屏幕捕获（缓存实现可能需要调整）
-      expect(mockRuntime.captureScreen).toHaveBeenCalled();
+      // 由于使用了缓存，不应该调用屏幕捕获
+      expect(mockRuntime.captureScreen).not.toHaveBeenCalled();
     });
   });
 
