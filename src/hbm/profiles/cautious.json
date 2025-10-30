@@ -1,0 +1,141 @@
+{
+  "id": "cautious",
+  "name": "谨慎用户",
+  "description": "谨慎小心的用户画像，反应较慢，行为更加深思熟虑",
+  "characteristics": {
+    "reactionSpeed": 2,
+    "cautiousness": 5,
+    "activeness": 2,
+    "focus": 4
+  },
+  "behaviors": {
+    "reading": {
+      "timePerChar": {
+        "type": "normal",
+        "mean": 200,
+        "variance": 60,
+        "min": 120,
+        "max": 400
+      },
+      "pauseProbability": 0.5,
+      "pauseDuration": {
+        "type": "exponential",
+        "mean": 1500,
+        "variance": 800,
+        "min": 500,
+        "max": 5000
+      }
+    },
+    "typing": {
+      "speed": {
+        "type": "normal",
+        "mean": 100,
+        "variance": 25,
+        "min": 60,
+        "max": 150
+      },
+      "charInterval": {
+        "type": "exponential",
+        "mean": 180,
+        "variance": 90,
+        "min": 80,
+        "max": 800
+      },
+      "wordInterval": {
+        "type": "normal",
+        "mean": 500,
+        "variance": 200,
+        "min": 200,
+        "max": 1200
+      },
+      "sentenceInterval": {
+        "type": "normal",
+        "mean": 2000,
+        "variance": 800,
+        "min": 800,
+        "max": 5000
+      },
+      "errorRate": 0.01,
+      "retryRate": 0.9
+    },
+    "clicking": {
+      "thinkTime": {
+        "type": "exponential",
+        "mean": 1200,
+        "variance": 600,
+        "min": 500,
+        "max": 4000
+      },
+      "coordinateOffset": 5,
+      "doubleClickInterval": {
+        "type": "normal",
+        "mean": 250,
+        "variance": 60,
+        "min": 150,
+        "max": 500
+      }
+    },
+    "swiping": {
+      "speed": {
+        "type": "normal",
+        "mean": 600,
+        "variance": 150,
+        "min": 300,
+        "max": 1000
+      },
+      "jitterLevel": 0.08,
+      "pauseProbability": 0.2
+    },
+    "browsing": {
+      "dwellTime": {
+        "type": "exponential",
+        "mean": 5000,
+        "variance": 3000,
+        "min": 1000,
+        "max": 25000
+      },
+      "scrollFrequency": {
+        "type": "exponential",
+        "mean": 3000,
+        "variance": 1500,
+        "min": 1000,
+        "max": 12000
+      },
+      "backProbability": 0.8
+    }
+  },
+  "rhythm": {
+    "workingHours": {
+      "start": "09:30",
+      "end": "17:30"
+    },
+    "activeResponseDelay": {
+      "type": "exponential",
+      "mean": 5000,
+      "variance": 3000,
+      "min": 1000,
+      "max": 20000
+    },
+    "inactiveResponseDelay": {
+      "type": "exponential",
+      "mean": 60000,
+      "variance": 40000,
+      "min": 15000,
+      "max": 600000
+    },
+    "breakInterval": {
+      "type": "exponential",
+      "mean": 30,
+      "variance": 15,
+      "min": 10,
+      "max": 90
+    },
+    "breakDuration": {
+      "type": "exponential",
+      "mean": 8,
+      "variance": 4,
+      "min": 2,
+      "max": 20
+    }
+  }
+}

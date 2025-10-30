@@ -177,7 +177,7 @@ export class MockCloudConnector extends EventEmitter {
    */
   simulateReconnect(): void {
     this.isConnectedFlag = true;
-    this.emit('reconnect');
+    this.emit('reconnected');
   }
   
   /**
