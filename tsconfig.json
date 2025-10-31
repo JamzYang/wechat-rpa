@@ -1,46 +1,30 @@
 {
   "compilerOptions": {
-    "target": "ES2015",
+    "target": "es5",
     "module": "commonjs",
-    "lib": ["ES2015"],
-    "outDir": "./dist",
+    "lib": ["ES2020"],
+    "downlevelIteration": true,
+    "outDir": "./out",
     "rootDir": "./",
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "removeComments": false,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
     "moduleResolution": "node",
-    "baseUrl": "./",
-    "paths": {
-      "@/*": ["src/*"],
-      "@tests/*": ["tests/*"]
-    },
-    "allowSyntheticDefaultImports": true,
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
-    "resolveJsonModule": true,
+    "allowJs": true,
     "typeRoots": [
+      "./declarations",
       "./node_modules/@types",
-      "./node_modules/@sm003/autojs6-dts/declarations",
-      "./declarations"
+      "./node_modules/@autojs",
+      "./node_modules/@sm003/autojs6-dts/declarations"
     ]
   },
   "include": [
-    "src/**/*",
-    "tests/**/*"
+    "src/**/*"
   ],
   "exclude": [
     "node_modules",
-    "dist",
-    "coverage"
+    "out",
+    "tests"
   ]
 }

@@ -3,3 +3,22 @@
 .vscode
 .DS_Store
 node_modules
+
+# TypeScript编译输出
+dist/
+out/
+
+# AutoJS相关
+declarations/
+autojs6-dts/
+
+# 测试覆盖率
+coverage/
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp

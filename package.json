@@ -2,7 +2,7 @@
   "name": "wechat-rpa",
   "version": "1.0.0",
   "description": "WeChat RPA with Human Behavior Model",
-  "main": "dist/index.js",
+  "main": "main.js",
   "scripts": {
     "build": "tsc",
     "dev": "ts-node src/index.ts",
@@ -13,7 +13,9 @@
     "test:integration": "jest tests/integration",
     "test:e2e": "jest tests/e2e",
     "lint": "eslint src tests --ext .ts",
-    "clean": "rimraf dist"
+    "clean": "rimraf dist out",
+    "dts": "npm i @sm003/autojs6-dts",
+    "dts-link": "node .internal/create-dts-link.mjs"
   },
   "keywords": [
     "wechat",
